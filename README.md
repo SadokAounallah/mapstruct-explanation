@@ -83,12 +83,12 @@ flowchart TD
 
 This table defines exactly how the "gatekeeper" methods (`allow...`) are evaluated.
 
-| Gatekeeper Method | Returns `true` IF: |
-| :--- | :--- |
-| **`allowMappingMethod()`** | The `SelectionCriteria` object exists **AND** <br> (`MappingControl` is NOT defined **OR** `MappingControl` explicitly enables `MAPPING_METHOD`) |
-| **`allowDirect()`** | The `SelectionCriteria` object exists **AND** <br> (`MappingControl` is defined AND enables `DIRECT`) <br> **OR** <br> (Source/Target types are primitive, wrapping, enum, Java Lang types, or matching Arrays) |
-| **`allowConversion()`** | The `SelectionCriteria` object exists **AND** <br> (`MappingControl` is NOT defined **OR** `MappingControl` explicitly enables `BUILT_IN_CONVERSION`) |
-| **`allow2Steps()`** | The `SelectionCriteria` object exists **AND** <br> (`MappingControl` is NOT defined **OR** `MappingControl` explicitly enables `COMPLEX_MAPPING`) |
+| Gatekeeper Method | Layman Translation | The Rule |
+| :--- | :--- | :--- |
+| **`allowMappingMethod()`** | **"Can I use a custom method?"** | Allowed if you haven't explicitly forbidden it. MapStruct checks if you have any custom `@Mapper` methods that fit the bill. |
+| **`allowDirect()`** | **"Can I just copy it?"** | Allowed if you permitted it OR if it's "obvious" (e.g. `String` to `String`). Even if you block everything else, MapStruct assumes copying identical types is fine. |
+| **`allowConversion()`** | **"Can I convert types?"** | Allowed if you haven't explicitly forbidden it. Checks for standard Java conversions like `int` to `String` or `Date` to `String`. |
+| **`allow2Steps()`** | **"Can I chain steps?"** | Allowed if you haven't explicitly forbidden it. This lets MapStruct combine a conversion and a method (e.g. `String` -> `UUID` -> `User`). |
 
 ### Key Takeaways
 *   **Permissions are strictly hierarchical**: If you provide a custom `@MappingControl` annotation that only allows `DIRECT`, then `allowMappingMethod`, `allowConversion`, and `allow2Steps` will all return `false`, forcing MapStruct to only look for direct assignments.
